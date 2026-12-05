@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#172554">
+<meta name="description" content="Aprenda os números em inglês de 0 a 1000 com dois jogos interativos.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<title>English Numbers Challenge</title>
+<style>
+:root{color-scheme:light;--navy:#172554;--blue:#2563eb;--bg:#f3f6fc;--card:#fff;--ink:#172033;--muted:#64748b;--line:#dce3ef;--green:#15803d;--red:#b91c1c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:linear-gradient(120deg,#172554,#1d4ed8);color:white;padding:25px 18px 35px}
+.wrap{max-width:760px;margin:auto;padding:0 16px}
+header .wrap{display:flex;align-items:center;gap:14px}header .logo{font-size:36px}h1{font-size:clamp(22px,5vw,30px);margin:0}header p{margin:4px 0 0;color:#dbeafe;font-size:14px}
+main{margin:-17px auto 35px;position:relative}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.stat,.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 4px 16px #1725540a}
+.stat{text-align:center;padding:12px 5px}.stat strong{display:block;font-size:23px}.stat span{font-size:12px;color:var(--muted)}
+.panel{padding:18px;margin-bottom:14px}
+h2{font-size:17px;margin:0 0 13px}
+.modes,.ranges{display:flex;flex-wrap:wrap;gap:8px}
+button,input{font:inherit}button{cursor:pointer;border:1px solid var(--line);border-radius:11px;padding:11px 13px;background:white;color:var(--ink);font-weight:600}
+button:focus-visible,input:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}
+button.primary{background:var(--blue);color:white;border-color:var(--blue);width:100%}
+button.active{border:2px solid var(--blue);background:#eff6ff;color:#1d4ed8}
+button:disabled{cursor:default}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+label{display:block;font-size:13px;font-weight:650;color:var(--muted)}
+input{display:block;width:100%;margin-top:6px;padding:12px;border:1px solid var(--line);border-radius:10px;background:white;color:var(--ink)}
+.ranges button{font-size:13px;padding:8px 10px}
+.question{text-align:center;padding:28px 12px}
+.question .hint{color:var(--muted);font-size:14px}.number{font-size:clamp(48px,13vw,72px);font-weight:800;letter-spacing:-2px;margin:12px 0}
+.question small{color:var(--muted)}
+#writeArea,#choiceArea{margin-top:14px}
+#choices{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.choice{text-align:left;min-height:52px;overflow-wrap:anywhere}
+.correct{border:2px solid var(--green)!important;background:#f0fdf4!important;color:#166534}
+.incorrect{border:2px solid var(--red)!important;background:#fef2f2!important;color:#991b1b}
+.feedback{padding:14px;border-radius:12px;margin-top:14px;background:#f8fafc;border:1px solid var(--line)}
+.feedback.good{border-color:#86efac;background:#f0fdf4;color:#166534}
+.feedback.bad{border-color:#fca5a5;background:#fef2f2;color:#991b1b}
+.hidden{display:none!important}.muted{color:var(--muted)}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#next{margin-top:12px}.error{color:var(--red);font-size:13px;margin:8px 0}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:0 16px 28px}
+@media(max-width:420px){.panel{padding:15px}.fields{gap:8px}#choices{grid-template-columns:1fr}.row button{padding:9px;font-size:13px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="logo">🇬🇧</div><div><h1>English Numbers Challenge</h1><p>Aprenda os números em inglês de 0 a 1.000</p></div></div></header>
+<main class="wrap">
+<div class="stats">
+ <div class="stat"><strong id="score">0</strong><span>Acertos</span></div>
+ <div class="stat"><strong id="attempts">0</strong><span>Questões</span></div>
+ <div class="stat"><strong id="accuracy">0%</strong><span>Precisão</span></div>
+</div>
+<section id="setup" class="panel">
+<h2>1. Escolha o tipo de jogo</h2>
+<div class="modes"><button id="modeWrite" class="active">✍️ Escrever</button><button id="modeChoice">🎯 6 alternativas</button></div>
+<h2 style="margin-top:20px">2. Escolha o intervalo numérico</h2>
+<div class="fields">
+<label>Número inicial<input id="min" type="number" min="0" max="1000" value="0"></label>
+<label>Número final<input id="max" type="number" min="0" max="1000" value="100"></label>
+</div>
+<div class="ranges">
+<button data-range="0,100">0–100</button><button data-range="0,500">0–500</button><button data-range="0,1000">0–1000</button><button data-range="120,500">120–500</button><button data-range="500,1000">500–1000</button>
+</div>
+<div id="setupError" class="error hidden"></div>
+<button id="start" class="primary" style="margin-top:17px">Começar jogo →</button>
+</section>
+<section id="game" class="hidden">
+<div class="row" style="margin-bottom:12px"><button id="back">← Configurações</button><span id="modeLabel" class="muted" style="font-size:13px"></span></div>
+<div class="panel question">
+<div class="hint">Como se escreve este número em inglês?</div>
+<div class="number" id="number">42</div>
+<small id="rangeLabel"></small>
+</div>
+<div id="writeArea" class="panel">
+<label for="answer">Digite a resposta em inglês:</label>
+<input id="answer" type="text" placeholder="Ex.: forty-two" autocomplete="off" autocapitalize="off" spellcheck="false">
+<button id="checkWrite" class="primary" style="margin-top:12px">Verificar resposta</button>
+<p class="muted" style="font-size:12px;margin-bottom:0">Hífens, espaços e maiúsculas/minúsculas serão desconsiderados.</p>
+</div>
+<div id="choiceArea" class="panel hidden">
+<h2>Selecione a alternativa correta:</h2><div id="choices"></div>
+</div>
+<div id="feedback" class="feedback hidden" aria-live="polite"></div>
+<button id="next" class="primary hidden">Próximo número →</button>
+<div class="row muted" style="font-size:12px;margin:12px 3px"><span id="questionCount">Questão 1</span><span id="streak">🔥 Sequência: 0</span></div>
+</section>
+<section class="panel">
+<h2>📚 Como funciona?</h2>
+<p class="muted" style="font-size:14px;margin:0">No modo <b>Escrever</b>, digite o nome do número em inglês. No modo <b>6 alternativas</b>, escolha a escrita correta entre opções parecidas. Você recebe a correção e pode continuar mesmo quando errar.</p>
+</section>
+</main>
+<footer>English Numbers Challenge · Funciona no computador e no celular</footer>
+<script>
+const $=id=>document.getElementById(id);
+const units=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+const tens=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+function toWords(n){if(n<20)return units[n];if(n<100)return tens[Math.floor(n/10)]+(n%10?'-'+units[n%10]:'');if(n<1000)return units[Math.floor(n/100)]+' hundred'+(n%100?' '+toWords(n%100):'');return 'one thousand';}
+const normalize=s=>s.toLowerCase().trim().replace(/[^a-z]/g,'');
+let mode='write',current=0,last=-1,score=0,attempts=0,streak=0,questionNo=0,answered=false,optionNumbers=[];
+function updateStats(){$('score').textContent=score;$('attempts').textContent=attempts;$('accuracy').textContent=attempts?Math.round(score/attempts*100)+'%':'0%';$('streak').textContent='🔥 Sequência: '+streak;}
+function setMode(m){mode=m;$('modeWrite').classList.toggle('active',m==='write');$('modeChoice').classList.toggle('active',m==='choice');}
+$('modeWrite').onclick=()=>setMode('write');$('modeChoice').onclick=()=>setMode('choice');
+document.querySelectorAll('[data-range]').forEach(btn=>btn.addEventListener('click',()=>{const [a,b]=btn.dataset.range.split(',');$('min').value=a;$('max').value=b;}));
+function rand(a,b,exclude=-1){let n=Math.floor(Math.random()*(b-a+1))+a;if(n===exclude&&b>a)n=n===b?n-1:n+1;return n;}
+function startQuestion(){const a=+$('min').value,b=+$('max').value;current=rand(a,b,last);last=current;answered=false;questionNo++;$('number').textContent=current;$('questionCount').textContent='Questão '+questionNo;$('feedback').className='feedback hidden';$('next').classList.add('hidden');$('answer').value='';$('answer').disabled=false;$('checkWrite').disabled=false;$('writeArea').classList.toggle('hidden',mode!=='write');$('choiceArea').classList.toggle('hidden',mode!=='choice');if(mode==='write'){setTimeout(()=>$('answer').focus(),30);}else makeChoices(a,b);}
+function makeChoices(a,b){const set=new Set([current]);let tries=0;while(set.size<6&&tries++<2000)set.add(rand(a,b));while(set.size<6)set.add(rand(0,1000));optionNumbers=[...set].sort(()=>Math.random()-.5);$('choices').innerHTML='';optionNumbers.forEach(n=>{const btn=document.createElement('button');btn.className='choice';btn.textContent=toWords(n);btn.addEventListener('click',()=>checkChoice(n,btn));$('choices').appendChild(btn);});}
+function showFeedback(ok){$('feedback').className='feedback '+(ok?'good':'bad');$('feedback').innerHTML=ok?'<b>✓ Muito bem! Você acertou!</b><div style="margin-top:5px">Resposta: <strong>'+toWords(current)+'</strong></div>':'<b>✗ Não foi dessa vez!</b><div style="margin-top:5px">A resposta correta é: <strong>'+toWords(current)+'</strong></div>';$('next').classList.remove('hidden');if(ok){score++;streak++;}else{streak=0;}updateStats();}
+function checkWrite(){if(answered)return;const val=$('answer').value;if(!val.trim()){$('feedback').className='feedback bad';$('feedback').textContent='Digite uma resposta antes de verificar.';return;}answered=true;attempts++;const ok=normalize(val)===normalize(toWords(current));$('answer').disabled=true;$('checkWrite').disabled=true;showFeedback(ok);}
+function checkChoice(n,button){if(answered)return;answered=true;attempts++;const ok=n===current;document.querySelectorAll('#choices button').forEach((el,i)=>{el.disabled=true;if(optionNumbers[i]===current)el.classList.add('correct');else if(el===button&&!ok)el.classList.add('incorrect');});showFeedback(ok);}
+$('checkWrite').onclick=checkWrite;$('answer').addEventListener('keydown',e=>{if(e.key==='Enter')checkWrite();});$('next').onclick=startQuestion;
+$('start').onclick=()=>{const a=+$('min').value,b=+$('max').value;if(!Number.isInteger(a)||!Number.isInteger(b)||a<0||b>1000||a>=b){$('setupError').textContent='Informe um intervalo válido: de 0 a 1.000, com o início menor que o final.';$('setupError').classList.remove('hidden');return;}$('setupError').classList.add('hidden');score=attempts=streak=questionNo=0;last=-1;updateStats();$('setup').classList.add('hidden');$('game').classList.remove('hidden');$('modeLabel').textContent=mode==='write'?'✍️ Escrever':'🎯 Múltipla escolha';$('rangeLabel').textContent='Intervalo: '+a+' até '+b;startQuestion();};
+$('back').onclick=()=>{$('game').classList.add('hidden');$('setup').classList.remove('hidden');};
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
+</script>
+</body></html>
